@@ -4,7 +4,7 @@ Additional REST API endpoints for Magento 2 MCP Server that extend Magento's nat
 
 ## Version
 
-**Current Version:** 1.1.0
+**Current Version:** 1.2.1
 
 ## Installation
 

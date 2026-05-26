@@ -10,9 +10,9 @@ interface CouponManagementInterface
      * Update a coupon code by its ID.
      *
      * @param int $couponId
-     * @param array<string, mixed> $couponData
+     * @param mixed $couponData
      *
      * @return array<string, mixed>
      */
-    public function updateCoupon(int $couponId, array $couponData): array;
+    public function updateCoupon(int $couponId, mixed $couponData): array;
 }

@@ -342,10 +342,11 @@ class SeoManagement implements SeoManagementInterface
     public function detectMissingMetaTags(
         string $entityType,
         int $storeId,
-        array $filters,
+        mixed $filters,
         int $pageSize = 20,
         int $currentPage = 1
     ): array {
+        $filters = $this->normalizeArrayInput($filters);
         try {
             if (!in_array($entityType, ['product', 'category'])) {
                 return [
@@ -471,9 +472,10 @@ class SeoManagement implements SeoManagementInterface
 
     public function updateMetaTitle(
         string $entityType,
-        array $updates,
+        mixed $updates,
         bool $stopOnError = false
     ): array {
+        $updates = $this->normalizeUpdateList($updates);
         $results = [];
         $successCount = 0;
         $failureCount = 0;
@@ -486,7 +488,11 @@ class SeoManagement implements SeoManagementInterface
                         throw new LocalizedException(__('SKU is required for product updates'));
                     }
 
-                    $entity = $this->productRepository->get($sku);
+                    $productId = $this->getProductIdBySku($sku);
+                    if (!$productId) {
+                        throw new LocalizedException(__('Product with SKU "%1" not found', $sku));
+                    }
+
                     $entityIdentifier = ['sku' => $sku];
                 } else {
                     $id = $update['id'] ?? null;
@@ -513,11 +519,10 @@ class SeoManagement implements SeoManagementInterface
                     );
                 }
 
-                $entity->setMetaTitle($metaTitle);
-
                 if ($entityType === 'product') {
-                    $this->productRepository->save($entity);
+                    $this->updateProductAttributeValue((int) $productId, 'meta_title', $metaTitle, 0);
                 } else {
+                    $entity->setMetaTitle($metaTitle);
                     $this->categoryRepository->save($entity);
                 }
 
@@ -563,9 +568,10 @@ class SeoManagement implements SeoManagementInterface
 
     public function updateMetaDescription(
         string $entityType,
-        array $updates,
+        mixed $updates,
         bool $stopOnError = false
     ): array {
+        $updates = $this->normalizeUpdateList($updates);
         $results = [];
         $successCount = 0;
         $failureCount = 0;
@@ -578,7 +584,11 @@ class SeoManagement implements SeoManagementInterface
                         throw new LocalizedException(__('SKU is required for product updates'));
                     }
 
-                    $entity = $this->productRepository->get($sku);
+                    $productId = $this->getProductIdBySku($sku);
+                    if (!$productId) {
+                        throw new LocalizedException(__('Product with SKU "%1" not found', $sku));
+                    }
+
                     $entityIdentifier = ['sku' => $sku];
                 } else {
                     $id = $update['id'] ?? null;
@@ -605,11 +615,10 @@ class SeoManagement implements SeoManagementInterface
                     );
                 }
 
-                $entity->setMetaDescription($metaDescription);
-
                 if ($entityType === 'product') {
-                    $this->productRepository->save($entity);
+                    $this->updateProductAttributeValue((int) $productId, 'meta_description', $metaDescription, 0);
                 } else {
+                    $entity->setMetaDescription($metaDescription);
                     $this->categoryRepository->save($entity);
                 }
 
@@ -655,9 +664,10 @@ class SeoManagement implements SeoManagementInterface
 
     public function updateUrlKey(
         string $entityType,
-        array $updates,
+        mixed $updates,
         bool $stopOnError = false
     ): array {
+        $updates = $this->normalizeUpdateList($updates);
         $results = [];
         $successCount = 0;
         $failureCount = 0;
@@ -670,7 +680,11 @@ class SeoManagement implements SeoManagementInterface
                         throw new LocalizedException(__('SKU is required for product updates'));
                     }
 
-                    $entity = $this->productRepository->get($sku);
+                    $productId = $this->getProductIdBySku($sku);
+                    if (!$productId) {
+                        throw new LocalizedException(__('Product with SKU "%1" not found', $sku));
+                    }
+
                     $entityIdentifier = ['sku' => $sku];
                 } else {
                     $id = $update['id'] ?? null;
@@ -692,15 +706,22 @@ class SeoManagement implements SeoManagementInterface
                     throw new LocalizedException(__('URL key must contain only lowercase letters, numbers, and hyphens'));
                 }
 
-                $oldUrlKey = $entity->getUrlKey();
                 $storeId = $update['store_id'] ?? 0;
+                $oldUrlKey = null;
+
+                if ($entityType === 'product') {
+                    $oldUrlKey = $this->getProductAttributeValue((int) $productId, 'url_key', (int) $storeId);
+                } else {
+                    $oldUrlKey = $entity->getUrlKey();
+                }
 
                 // Create 301 redirect BEFORE updating URL key
                 if (!empty($oldUrlKey) && $oldUrlKey !== $newUrlKey) {
                     try {
+                        $entityId = $entityType === 'product' ? (int) $productId : (int) $entity->getId();
                         $urlRewrite = $this->urlRewriteFactory->create();
                         $urlRewrite->setEntityType($entityType === 'product' ? 'product' : 'category')
-                                   ->setEntityId((int)$entity->getId())
+                                   ->setEntityId($entityId)
                                    ->setRequestPath($oldUrlKey . '.html')
                                    ->setTargetPath($newUrlKey . '.html')
                                    ->setRedirectType(301)
@@ -718,11 +739,10 @@ class SeoManagement implements SeoManagementInterface
                     }
                 }
 
-                $entity->setUrlKey($newUrlKey);
-
                 if ($entityType === 'product') {
-                    $this->productRepository->save($entity);
+                    $this->updateProductAttributeValue((int) $productId, 'url_key', $newUrlKey, (int) $storeId);
                 } else {
+                    $entity->setUrlKey($newUrlKey);
                     $this->categoryRepository->save($entity);
                 }
 
@@ -835,5 +855,124 @@ class SeoManagement implements SeoManagementInterface
         } catch (\Exception $e) {
             return [];
         }
+    }
+
+    private function getProductIdBySku(string $sku): ?int
+    {
+        $connection = $this->resourceConnection->getConnection();
+        $select = $connection->select()
+            ->from($this->resourceConnection->getTableName('catalog_product_entity'), ['entity_id'])
+            ->where('sku = ?', $sku)
+            ->limit(1);
+
+        $productId = $connection->fetchOne($select);
+
+        return $productId !== false ? (int) $productId : null;
+    }
+
+    private function getProductAttributeId(string $attributeCode): ?int
+    {
+        $cacheKey = 'product_' . $attributeCode;
+        if (isset($this->attributeIdCache[$cacheKey])) {
+            return $this->attributeIdCache[$cacheKey];
+        }
+
+        $attribute = $this->eavConfig->getAttribute('catalog_product', $attributeCode);
+        $attributeId = (int) $attribute->getAttributeId();
+
+        if ($attributeId <= 0) {
+            return null;
+        }
+
+        $this->attributeIdCache[$cacheKey] = $attributeId;
+
+        return $attributeId;
+    }
+
+    private function getProductAttributeValue(int $productId, string $attributeCode, int $storeId = 0): ?string
+    {
+        $attributeId = $this->getProductAttributeId($attributeCode);
+        if (!$attributeId) {
+            return null;
+        }
+
+        $connection = $this->resourceConnection->getConnection();
+        $tableName = $this->resourceConnection->getTableName('catalog_product_entity_varchar');
+
+        $select = $connection->select()
+            ->from($tableName, ['value'])
+            ->where('entity_id = ?', $productId)
+            ->where('attribute_id = ?', $attributeId)
+            ->where('store_id IN (?)', [$storeId, 0])
+            ->order('store_id DESC')
+            ->limit(1);
+
+        $value = $connection->fetchOne($select);
+
+        return $value !== false ? (string) $value : null;
+    }
+
+    private function updateProductAttributeValue(int $productId, string $attributeCode, string $value, int $storeId = 0): void
+    {
+        $attributeId = $this->getProductAttributeId($attributeCode);
+        if (!$attributeId) {
+            throw new LocalizedException(__('Product attribute "%1" was not found', $attributeCode));
+        }
+
+        $connection = $this->resourceConnection->getConnection();
+        $tableName = $this->resourceConnection->getTableName('catalog_product_entity_varchar');
+
+        $connection->insertOnDuplicate(
+            $tableName,
+            [
+                'attribute_id' => $attributeId,
+                'store_id' => $storeId,
+                'entity_id' => $productId,
+                'value' => $value,
+            ],
+            ['value']
+        );
+    }
+
+    /**
+     * @param mixed $input
+     * @return array<string, mixed>
+     */
+    private function normalizeArrayInput(mixed $input): array
+    {
+        if ($input instanceof \stdClass) {
+            return (array) $input;
+        }
+
+        return is_array($input) ? $input : [];
+    }
+
+    /**
+     * Normalize a REST payload into a list of update rows.
+     *
+     * Accepts either a single associative array/object or a list of rows.
+     *
+     * @param mixed $updates
+     * @return array<int, array<string, mixed>>
+     */
+    private function normalizeUpdateList(mixed $updates): array
+    {
+        if ($updates instanceof \stdClass) {
+            $updates = (array) $updates;
+        }
+
+        if (!is_array($updates) || $updates === []) {
+            return [];
+        }
+
+        $firstKey = array_key_first($updates);
+        if (is_string($firstKey)) {
+            return [$updates];
+        }
+
+        return array_values(array_map(
+            static fn ($item): array => $item instanceof \stdClass ? (array) $item : (array) $item,
+            $updates
+        ));
     }
 }

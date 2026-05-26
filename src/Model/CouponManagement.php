@@ -16,8 +16,16 @@ class CouponManagement implements CouponManagementInterface
     ) {
     }
 
-    public function updateCoupon(int $couponId, array $couponData): array
+    public function updateCoupon(int $couponId, mixed $couponData): array
     {
+        if ($couponData instanceof \stdClass) {
+            $couponData = (array) $couponData;
+        }
+
+        if (!is_array($couponData)) {
+            $couponData = [];
+        }
+
         try {
             // Get the existing coupon
             $coupon = $this->couponRepository->getById($couponId);

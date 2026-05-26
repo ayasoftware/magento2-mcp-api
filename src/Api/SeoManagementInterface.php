@@ -39,7 +39,7 @@ interface SeoManagementInterface
      *
      * @param string $entityType Entity type ('product' or 'category')
      * @param int $storeId Store view ID (0 for default)
-     * @param array<string, mixed> $filters Filter criteria (category_id, status, date_from, date_to)
+     * @param mixed $filters Filter criteria (category_id, status, date_from, date_to)
      * @param int $pageSize Number of items per page (max 100)
      * @param int $currentPage Current page number
      * @return array<string, mixed>
@@ -47,7 +47,7 @@ interface SeoManagementInterface
     public function detectMissingMetaTags(
         string $entityType,
         int $storeId,
-        array $filters,
+        mixed $filters,
         int $pageSize = 20,
         int $currentPage = 1
     ): array;
@@ -59,13 +59,13 @@ interface SeoManagementInterface
      * Validates meta title length (recommended: 50-60 characters).
      *
      * @param string $entityType Entity type ('product' or 'category')
-     * @param array<string, mixed> $updates Array of updates with sku/id and meta_title
+     * @param mixed $updates Array of updates with sku/id and meta_title
      * @param bool $stopOnError Stop processing on first error (default: false)
      * @return array<string, mixed>
      */
     public function updateMetaTitle(
         string $entityType,
-        array $updates,
+        mixed $updates,
         bool $stopOnError = false
     ): array;
 
@@ -76,13 +76,13 @@ interface SeoManagementInterface
      * Validates meta description length (recommended: 150-160 characters).
      *
      * @param string $entityType Entity type ('product' or 'category')
-     * @param array<string, mixed> $updates Array of updates with sku/id and meta_description
+     * @param mixed $updates Array of updates with sku/id and meta_description
      * @param bool $stopOnError Stop processing on first error (default: false)
      * @return array<string, mixed>
      */
     public function updateMetaDescription(
         string $entityType,
-        array $updates,
+        mixed $updates,
         bool $stopOnError = false
     ): array;
 
@@ -94,13 +94,13 @@ interface SeoManagementInterface
      * URL keys must be lowercase with hyphens only.
      *
      * @param string $entityType Entity type ('product' or 'category')
-     * @param array<string, mixed> $updates Array of updates with sku/id and url_key
+     * @param mixed $updates Array of updates with sku/id and url_key
      * @param bool $stopOnError Stop processing on first error (default: false)
      * @return array<string, mixed>
      */
     public function updateUrlKey(
         string $entityType,
-        array $updates,
+        mixed $updates,
         bool $stopOnError = false
     ): array;
 }
