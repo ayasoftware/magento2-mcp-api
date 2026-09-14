@@ -4,7 +4,7 @@ Additional REST API endpoints for Magento 2 MCP Server that extend Magento's nat
 
 ## Version
 
-**Current Version:** 1.2.1
+**Current Version:** 1.3.0
 
 ## Installation
 
@@ -22,6 +22,11 @@ Advanced indexer operations beyond Magento's default REST API.
 
 ### Coupon Management
 Update individual coupon properties (not available in Magento's default REST API).
+
+### Cache Management
+Flush or clean caches over REST. Magento exposes cache management through the
+CLI and admin only, with no REST route at all, so an API client has no way to
+clear a cache without this module.
 
 ## Layout
 
@@ -47,6 +52,21 @@ Update individual coupon properties (not available in Magento's default REST API
 - `POST /V1/mg_indexer_reindex_search` - Reindex search index only
 - `GET /V1/mg_indexer_status` - Get status for all indexers
 - `GET /V1/mg_indexer_status/:indexerId` - Get status for specific indexer
+- `POST /V1/mg_indexer_reindex_invalid` - Reindex only the indexers Magento has marked invalid
+
+### Cache Management
+
+- `POST /V1/mg_cache_flush` - Flush every cache storage (equivalent to `bin/magento cache:flush`)
+- `POST /V1/mg_cache_clean` - Clean named cache types, body `{"types": ["config", "layout"]}`
+- `GET /V1/mg_cache_info` - List the cache types this store knows about and whether each is enabled
+
+#### Flush Cache Example
+
+```bash
+curl -X POST "https://your-store.com/rest/V1/mg_cache_flush"   -H "Authorization: Bearer your-access-token"   -H "Content-Type: application/json"   -d '{}'
+```
+
+Cleaning an unknown type is rejected, and the response lists the valid types.
 
 ### Coupon Management
 
@@ -75,6 +95,25 @@ curl -X PUT "https://your-store.com/rest/V1/mg_coupon/123" \
 - `times_used` - Current usage count
 - `expiration_date` - Expiration date (Y-m-d format)
 - `is_primary` - Whether this is the primary coupon for the rule
+
+## Changelog
+
+### 1.3.0
+
+- **Added cache management**: `mg_cache_flush`, `mg_cache_clean` and `mg_cache_info`.
+  Magento has no REST route for caches, so API clients previously had no way to
+  clear one.
+- **Added `mg_indexer_reindex_invalid`** to rebuild only the indexers Magento has
+  marked invalid.
+- **Fixed indexer identity.** `indexer_id` was read from the indexer collection's
+  array key, which is a row number rather than the indexer id. Every by-id
+  lookup therefore reported the indexer missing, and listings returned ids like
+  "0" and "1". Responses now carry the real id, such as `catalog_product_price`.
+- **Fixed indexer status**, which was read through `getData('status')` and always
+  came back as an empty string. It now uses `getStatus()`.
+
+Both fixes change the shape of existing responses, which is why this is a minor
+version rather than a patch.
 
 ## License
 

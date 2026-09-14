@@ -14,6 +14,13 @@ interface IndexerManagementInterface
     public function reindex(): array;
 
     /**
+     * Reindex only the indexers Magento has marked invalid.
+     *
+     * @return array<string, mixed>
+     */
+    public function reindexInvalid(): array;
+
+    /**
      * Reindex a single Magento indexer.
      *
      * @param string $indexerId

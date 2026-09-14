@@ -20,7 +20,7 @@ class IndexerManagement implements IndexerManagementInterface
     {
         $startedAt = microtime(true);
         $startedAtIso = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
-        $indexers = $this->indexerCollectionFactory->create()->getItems();
+        $indexers = $this->getIndexerMap();
         $results = [];
 
         foreach ($this->getIndexerInfo() as $indexerInfo) {
@@ -61,6 +61,44 @@ class IndexerManagement implements IndexerManagementInterface
         ];
     }
 
+    /**
+     * Reindex only the indexers Magento has marked invalid.
+     */
+    public function reindexInvalid(): array
+    {
+        $startedAt = microtime(true);
+        $startedAtIso = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $results = [];
+
+        foreach ($this->getIndexerMap() as $indexerId => $indexer) {
+            if (!$indexer->isInvalid()) {
+                continue;
+            }
+
+            try {
+                $indexer->reindexAll();
+                $results[] = ['indexer_id' => $indexerId, 'title' => (string) $indexer->getTitle(), 'success' => true];
+            } catch (\Throwable $exception) {
+                $results[] = [
+                    'indexer_id' => $indexerId,
+                    'title' => (string) $indexer->getTitle(),
+                    'success' => false,
+                    'message' => $exception->getMessage(),
+                ];
+            }
+        }
+
+        return [
+            'success' => !in_array(false, array_column($results, 'success'), true),
+            'started_at' => $startedAtIso->format(DATE_ATOM),
+            'finished_at' => (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format(DATE_ATOM),
+            'duration_ms' => (int) round((microtime(true) - $startedAt) * 1000),
+            'reindexed' => count($results),
+            'message' => $results === [] ? 'No indexers were invalid; nothing to do.' : 'Invalid indexers were rebuilt.',
+            'results' => $results,
+        ];
+    }
+
     public function status(): array
     {
         return [
@@ -84,6 +122,7 @@ class IndexerManagement implements IndexerManagementInterface
             return [
                 'success' => false,
                 'message' => sprintf('Indexer "%s" was not found.', $indexerId),
+                'available_indexers' => array_column($this->getIndexerInfo(), 'indexer_id'),
             ];
         }
 
@@ -100,6 +139,7 @@ class IndexerManagement implements IndexerManagementInterface
             return [
                 'success' => false,
                 'message' => sprintf('Indexer "%s" was not found.', $indexerId),
+                'available_indexers' => array_column($this->getIndexerInfo(), 'indexer_id'),
             ];
         }
 
@@ -120,18 +160,39 @@ class IndexerManagement implements IndexerManagementInterface
     }
 
     /**
+     * Indexers keyed by their real indexer id.
+     *
+     * The collection's own array keys are row numbers, not indexer ids, which
+     * is why looking one up by "catalog_product_price" used to report that it
+     * did not exist.
+     *
+     * @return array<string, \Magento\Indexer\Model\Indexer>
+     */
+    private function getIndexerMap(): array
+    {
+        $map = [];
+
+        foreach ($this->indexerCollectionFactory->create()->getItems() as $indexer) {
+            $map[(string) $indexer->getId()] = $indexer;
+        }
+
+        return $map;
+    }
+
+    /**
      * @return array<int, array<string, string>>
      */
     private function getIndexerInfo(): array
     {
         $indexers = [];
 
-        foreach ($this->indexerCollectionFactory->create()->getItems() as $indexerId => $indexer) {
+        foreach ($this->getIndexerMap() as $indexerId => $indexer) {
             $indexers[] = [
-                'indexer_id' => (string) $indexerId,
-                'title' => (string) $indexer->getData('title'),
-                'description' => (string) $indexer->getData('description'),
-                'status' => (string) $indexer->getData('status'),
+                'indexer_id' => $indexerId,
+                'title' => (string) $indexer->getTitle(),
+                'description' => (string) $indexer->getDescription(),
+                // getData('status') is empty; the status lives behind getStatus().
+                'status' => (string) $indexer->getStatus(),
             ];
         }
 
@@ -143,38 +204,21 @@ class IndexerManagement implements IndexerManagementInterface
         $startedAt = microtime(true);
         $startedAtIso = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
         $indexerInfo = $this->getIndexerInfoById($indexerId);
-        $indexer = $this->indexerCollectionFactory->create()->getItems()[$indexerId] ?? null;
+        $indexer = $this->getIndexerMap()[$indexerId] ?? null;
 
-        if (!$indexerInfo) {
+        if (!$indexerInfo || !$indexer) {
             return [
                 'success' => false,
                 'started_at' => $startedAtIso->format(DATE_ATOM),
                 'finished_at' => (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format(DATE_ATOM),
                 'duration_ms' => (int) round((microtime(true) - $startedAt) * 1000),
+                'available_indexers' => array_column($this->getIndexerInfo(), 'indexer_id'),
                 'results' => [
                     [
                         'indexer_id' => $indexerId,
                         'success' => false,
                         'status' => 'error',
                         'message' => sprintf('Indexer "%s" was not found.', $indexerId),
-                    ],
-                ],
-            ];
-        }
-
-        if (!$indexer) {
-            return [
-                'success' => false,
-                'started_at' => $startedAtIso->format(DATE_ATOM),
-                'finished_at' => (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format(DATE_ATOM),
-                'duration_ms' => (int) round((microtime(true) - $startedAt) * 1000),
-                'results' => [
-                    [
-                        'indexer_id' => $indexerId,
-                        'title' => $indexerInfo['title'],
-                        'success' => false,
-                        'status' => 'error',
-                        'message' => sprintf('Indexer "%s" was not found in the collection.', $indexerId),
                     ],
                 ],
             ];

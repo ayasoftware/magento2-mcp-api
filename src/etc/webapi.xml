@@ -84,4 +84,28 @@
             <resource ref="Ayasoftware_McpApi::seo"/>
         </resources>
     </route>
+    <route url="/V1/mg_cache_flush" method="POST">
+        <service class="Ayasoftware\McpApi\Api\CacheManagementInterface" method="flush"/>
+        <resources>
+            <resource ref="Ayasoftware_McpApi::cache"/>
+        </resources>
+    </route>
+    <route url="/V1/mg_cache_clean" method="POST">
+        <service class="Ayasoftware\McpApi\Api\CacheManagementInterface" method="clean"/>
+        <resources>
+            <resource ref="Ayasoftware_McpApi::cache"/>
+        </resources>
+    </route>
+    <route url="/V1/mg_cache_info" method="GET">
+        <service class="Ayasoftware\McpApi\Api\CacheManagementInterface" method="info"/>
+        <resources>
+            <resource ref="Ayasoftware_McpApi::cache"/>
+        </resources>
+    </route>
+    <route url="/V1/mg_indexer_reindex_invalid" method="POST">
+        <service class="Ayasoftware\McpApi\Api\IndexerManagementInterface" method="reindexInvalid"/>
+        <resources>
+            <resource ref="Ayasoftware_McpApi::indexer"/>
+        </resources>
+    </route>
 </routes>

@@ -3,4 +3,5 @@
     <preference for="Ayasoftware\McpApi\Api\IndexerManagementInterface" type="Ayasoftware\McpApi\Model\IndexerManagement"/>
     <preference for="Ayasoftware\McpApi\Api\CouponManagementInterface" type="Ayasoftware\McpApi\Model\CouponManagement"/>
     <preference for="Ayasoftware\McpApi\Api\SeoManagementInterface" type="Ayasoftware\McpApi\Model\SeoManagement"/>
+    <preference for="Ayasoftware\McpApi\Api\CacheManagementInterface" type="Ayasoftware\McpApi\Model\CacheManagement"/>
 </config>
