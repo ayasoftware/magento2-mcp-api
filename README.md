@@ -4,7 +4,7 @@ Additional REST API endpoints for Magento 2 MCP Server that extend Magento's nat
 
 ## Version
 
-**Current Version:** 1.3.0
+**Current Version:** 1.3.1
 
 ## Installation
 
@@ -97,6 +97,12 @@ curl -X PUT "https://your-store.com/rest/V1/mg_coupon/123" \
 - `is_primary` - Whether this is the primary coupon for the rule
 
 ## Changelog
+
+### 1.3.1
+
+Republishes 1.3.0 unchanged. The 1.3.0 tag was moved to a different commit
+after release, and Packagist keeps published versions immutable, so the code
+is reissued here under a new version. No functional difference from 1.3.0.
 
 ### 1.3.0
 
