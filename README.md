@@ -4,7 +4,7 @@ Additional REST API endpoints for Magento 2 MCP Server that extend Magento's nat
 
 ## Version
 
-**Current Version:** 1.3.1
+**Current Version:** 1.4.0
 
 ## Installation
 
@@ -14,6 +14,19 @@ php bin/magento module:enable Ayasoftware_McpApi
 php bin/magento setup:upgrade
 php bin/magento cache:flush
 ```
+
+## Connect your store to the Magento Store Assistant (1.4.0+)
+
+The module installs an integration named **Ayasoftware Store Assistant**:
+
+1. In the Magento admin, go to **System > Extensions > Integrations**.
+2. Click **Activate** next to **Ayasoftware Store Assistant**, then **Allow**.
+3. In the window that opens, sign in to (or create) your Ayasoftware account and click **Connect store**.
+
+That's it: no token to copy, and no need to enable "Allow OAuth Access Tokens to be used as
+standalone Bearer tokens", because the Store Assistant signs its requests with OAuth 1.0a.
+To disconnect, delete the integration in Magento or remove the store in your dashboard.
+If the window says the request expired, click **Reauthorize** on the integration.
 
 ## Features
 
@@ -36,6 +49,7 @@ clear a cache without this module.
 - `src/etc/acl.xml`
 - `src/etc/di.xml`
 - `src/etc/webapi.xml`
+- `src/etc/integration.xml` (the Ayasoftware Store Assistant integration)
 - `src/Api/IndexerManagementInterface.php`
 - `src/Model/IndexerManagement.php`
 - `src/Api/CouponManagementInterface.php`

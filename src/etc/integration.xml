@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+    One-click connection to the Ayasoftware Magento Store Assistant.
+
+    setup:upgrade installs this integration (System > Extensions > Integrations). When the
+    merchant clicks Activate and then Allow, Magento posts the integration's OAuth consumer
+    credentials to endpoint_url and opens identity_link_url in a popup, where the merchant signs
+    in to (or creates) their Ayasoftware account and confirms. No token to copy and no
+    "standalone Bearer tokens" setting to change: requests are signed with OAuth 1.0a.
+
+    Resource access is "All" because the Store Assistant tools cover the whole catalog, orders,
+    customers, CMS, promotions, caches and indexers. Magento shows the list before Allow, and the
+    access can be revoked at any time by deleting the integration.
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Integration:etc/integration/integration.xsd">
+    <integration name="Ayasoftware Store Assistant">
+        <email>support@ayasoftware.com</email>
+        <endpoint_url>https://www.ayasoftware.com/magento/integration/callback</endpoint_url>
+        <identity_link_url>https://www.ayasoftware.com/magento/connect</identity_link_url>
+        <resources>
+            <resource name="Magento_Backend::all"/>
+        </resources>
+    </integration>
+</config>
