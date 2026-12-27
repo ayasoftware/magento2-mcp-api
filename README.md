@@ -1,10 +1,10 @@
 # Magento 2 MCP API
 
-Additional REST API endpoints for Magento 2 MCP Server that extend Magento's native capabilities.
+Additional REST API endpoints for Magento 2 MCP Server that extend Magento's native capabilities: indexers, caches, coupons, SEO and product reviews.
 
 ## Version
 
-**Current Version:** 1.4.0
+**Current Version:** 1.5.0
 
 ## Installation
 
@@ -36,6 +36,12 @@ Advanced indexer operations beyond Magento's default REST API.
 ### Coupon Management
 Update individual coupon properties (not available in Magento's default REST API).
 
+### Product Reviews (1.5.0+)
+List, read, create, update, approve, reject and delete product reviews over REST.
+Magento Open Source has no REST API for reviews. This was the separate
+`ayasoftware/magento2-review-api` package until 1.5.0, which merged it in: one
+module now covers every Store Assistant tool. See "Upgrading from magento2-review-api".
+
 ### Cache Management
 Flush or clean caches over REST. Magento exposes cache management through the
 CLI and admin only, with no REST route at all, so an API client has no way to
@@ -54,8 +60,24 @@ clear a cache without this module.
 - `src/Model/IndexerManagement.php`
 - `src/Api/CouponManagementInterface.php`
 - `src/Model/CouponManagement.php`
+- `src/etc/fieldset.xml` and `src/Review/` (product reviews, merged from magento2-review-api)
 
 ## Endpoints
+
+### Product Reviews (1.5.0+)
+
+Same URLs, responses and ACL resource (`Ayasoftware_ReviewApi::reviews`) as
+magento2-review-api 2.0.0.
+
+- `GET /V1/reviews` - Search reviews (`searchCriteria`)
+- `GET /V1/reviews/:reviewId` - Get one review
+- `POST /V1/reviews` - Create a review, with optional ratings
+- `PUT /V1/reviews/:id` - Update a review; send `status_id` (or `review_status`) 2 to approve, 3 to reject
+- `DELETE /V1/reviews/:reviewId` - Delete a review
+- `GET /V1/products/:sku/reviews` - Reviews of one product. Returns `items`, `requested_sku`,
+  `resolved_sku`, `resolved_from_configurable_child` and `message`: for a configurable
+  product's variation SKU with no reviews of its own, the configurable parent's reviews are
+  returned, because Magento attaches reviews to the parent.
 
 ### Indexer Management
 
@@ -110,7 +132,35 @@ curl -X PUT "https://your-store.com/rest/V1/mg_coupon/123" \
 - `expiration_date` - Expiration date (Y-m-d format)
 - `is_primary` - Whether this is the primary coupon for the rule
 
+## Upgrading from magento2-review-api
+
+1.5.0 declares that it replaces `ayasoftware/magento2-review-api`, so Composer removes that
+package when you upgrade:
+
+```bash
+composer require ayasoftware/magento2-mcp-api:^1.5
+php bin/magento setup:upgrade
+php bin/magento setup:di:compile   # production mode only
+php bin/magento cache:flush
+```
+
+`setup:upgrade` drops `Ayasoftware_ReviewApi` from `app/etc/config.php`. If you installed
+review-api by copying it into `app/code/Ayasoftware/ReviewApi`, delete that folder and run
+`setup:upgrade` again. Leaving it in place does no harm (both modules serve the same routes and
+share one ACL tree), but there is no reason to keep it. Integrations granted "Review Management"
+keep that access: the ACL resource id is unchanged.
+
 ## Changelog
+
+### 1.5.0
+
+- **Product reviews merged in** from `ayasoftware/magento2-review-api` 2.0.0: `/V1/reviews`
+  (search, get, create, update, delete) and `/V1/products/:sku/reviews`, with the same URLs,
+  responses and ACL resource. Classes moved to `Ayasoftware\McpApi\Review\`.
+- `composer.json` replaces `ayasoftware/magento2-review-api`, so the two cannot be installed
+  side by side through Composer, and upgrading removes the old package.
+- Requires `magento/module-review` and `magento/module-configurable-product` (both part of
+  every Magento 2.4 install).
 
 ### 1.3.1
 

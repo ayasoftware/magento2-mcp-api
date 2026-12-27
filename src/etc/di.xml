@@ -4,4 +4,35 @@
     <preference for="Ayasoftware\McpApi\Api\CouponManagementInterface" type="Ayasoftware\McpApi\Model\CouponManagement"/>
     <preference for="Ayasoftware\McpApi\Api\SeoManagementInterface" type="Ayasoftware\McpApi\Model\SeoManagement"/>
     <preference for="Ayasoftware\McpApi\Api\CacheManagementInterface" type="Ayasoftware\McpApi\Model\CacheManagement"/>
+
+    <!-- Product reviews (merged from ayasoftware/magento2-review-api) -->
+    <preference for="Ayasoftware\McpApi\Review\Api\Data\ReviewInterface" type="Ayasoftware\McpApi\Review\Model\Data\Review"/>
+    <preference for="Ayasoftware\McpApi\Review\Api\Data\RatingVoteInterface" type="Ayasoftware\McpApi\Review\Model\Data\RatingVote"/>
+    <preference for="Ayasoftware\McpApi\Review\Api\Data\ProductReviewsResultInterface" type="Ayasoftware\McpApi\Review\Model\Data\ProductReviewsResult"/>
+    <preference for="Ayasoftware\McpApi\Review\Api\GetProductReviewsInterface" type="Ayasoftware\McpApi\Review\Model\GetProductReviews"/>
+    <preference for="Ayasoftware\McpApi\Review\Api\ReviewRepositoryInterface" type="Ayasoftware\McpApi\Review\Model\ReviewRepository"/>
+    <preference for="Ayasoftware\McpApi\Review\Model\Review\Command\DeleteByIdInterface" type="Ayasoftware\McpApi\Review\Model\Review\Command\DeleteById"/>
+    <preference for="Ayasoftware\McpApi\Review\Model\Review\Command\SaveInterface" type="Ayasoftware\McpApi\Review\Model\Review\Command\Save"/>
+    <preference for="Ayasoftware\McpApi\Review\Model\Review\Command\GetInterface" type="Ayasoftware\McpApi\Review\Model\Review\Command\Get"/>
+    <preference for="Ayasoftware\McpApi\Review\Model\Review\Command\GetListInterface" type="Ayasoftware\McpApi\Review\Model\Review\Command\GetList"/>
+    <preference for="Ayasoftware\McpApi\Review\Model\ReviewValidatorInterface" type="Ayasoftware\McpApi\Review\Model\ReviewValidationChain"/>
+
+    <preference for="Ayasoftware\McpApi\Review\Api\Data\ReviewSearchResultInterface" type="Ayasoftware\McpApi\Review\Model\ReviewSearchResult"/>
+    <preference for="Ayasoftware\McpApi\Review\Model\Review\ReviewTypeResolverInterface" type="Ayasoftware\McpApi\Review\Model\Review\ReviewTypeResolver"/>
+
+    <preference for="Ayasoftware\McpApi\Review\Api\ReviewAggregatorInterface"
+                type="Ayasoftware\McpApi\Review\Model\Review\Aggregator" />
+
+    <type name="Ayasoftware\McpApi\Review\Model\ReviewValidationChain">
+        <arguments>
+            <argument name="validators" xsi:type="array">
+                <item name="title" xsi:type="object">Ayasoftware\McpApi\Review\Model\Review\Validator\TitleValidator</item>
+                <item name="detail" xsi:type="object">Ayasoftware\McpApi\Review\Model\Review\Validator\DetailValidator</item>
+                <item name="nickname" xsi:type="object">Ayasoftware\McpApi\Review\Model\Review\Validator\NicknameValidator</item>
+                <item name="review_entity" xsi:type="object">Ayasoftware\McpApi\Review\Model\Review\Validator\ReviewEntityValidator</item>
+                <item name="entity_pk_value" xsi:type="object">Ayasoftware\McpApi\Review\Model\Review\Validator\EntityPkValueValidator</item>
+                <item name="stores" xsi:type="object">Ayasoftware\McpApi\Review\Model\Review\Validator\StoresValidator</item>
+            </argument>
+        </arguments>
+    </type>
 </config>

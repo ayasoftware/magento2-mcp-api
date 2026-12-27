@@ -9,6 +9,11 @@
                     <resource id="Ayasoftware_McpApi::seo" title="SEO Management" sortOrder="30"/>
                     <resource id="Ayasoftware_McpApi::cache" title="Cache Management" sortOrder="40"/>
                 </resource>
+                <!-- Kept with review-api's ids and position: integrations that were granted
+                     these keep access, and a store with both modules installed merges one tree. -->
+                <resource id="Ayasoftware_ReviewApi::reviewapi" title="Ayasoftware Review API" sortOrder="10">
+                    <resource id="Ayasoftware_ReviewApi::reviews" title="Review Management" sortOrder="10"/>
+                </resource>
             </resource>
         </resources>
     </acl>

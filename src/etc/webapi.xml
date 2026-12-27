@@ -108,4 +108,43 @@
             <resource ref="Ayasoftware_McpApi::indexer"/>
         </resources>
     </route>
+
+    <!-- Product reviews (merged from ayasoftware/magento2-review-api 2.0.0 in 1.5.0). Same URLs and
+         ACL resource as that module, so existing clients and integrations keep working. -->
+    <route url="/V1/products/:sku/reviews" method="GET">
+        <service class="Ayasoftware\McpApi\Review\Api\GetProductReviewsInterface" method="execute"/>
+        <resources>
+            <resource ref="Ayasoftware_ReviewApi::reviews"/>
+        </resources>
+    </route>
+    <route url="/V1/reviews/:reviewId" method="GET">
+        <service class="Ayasoftware\McpApi\Review\Api\ReviewRepositoryInterface" method="get"/>
+        <resources>
+            <resource ref="Ayasoftware_ReviewApi::reviews"/>
+        </resources>
+    </route>
+    <route url="/V1/reviews/:id" method="PUT">
+        <service class="Ayasoftware\McpApi\Review\Api\ReviewRepositoryInterface" method="save"/>
+        <resources>
+            <resource ref="Ayasoftware_ReviewApi::reviews"/>
+        </resources>
+    </route>
+    <route url="/V1/reviews" method="POST">
+        <service class="Ayasoftware\McpApi\Review\Api\ReviewRepositoryInterface" method="save"/>
+        <resources>
+            <resource ref="Ayasoftware_ReviewApi::reviews"/>
+        </resources>
+    </route>
+    <route url="/V1/reviews/:reviewId" method="DELETE">
+        <service class="Ayasoftware\McpApi\Review\Api\ReviewRepositoryInterface" method="deleteById"/>
+        <resources>
+            <resource ref="Ayasoftware_ReviewApi::reviews"/>
+        </resources>
+    </route>
+    <route url="/V1/reviews" method="GET">
+        <service class="Ayasoftware\McpApi\Review\Api\ReviewRepositoryInterface" method="getList"/>
+        <resources>
+            <resource ref="Ayasoftware_ReviewApi::reviews"/>
+        </resources>
+    </route>
 </routes>
