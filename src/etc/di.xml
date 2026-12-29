@@ -23,6 +23,12 @@
     <preference for="Ayasoftware\McpApi\Review\Api\ReviewAggregatorInterface"
                 type="Ayasoftware\McpApi\Review\Model\Review\Aggregator" />
 
+    <!-- Keep the Store Assistant integration (and the store's connection) through setup:upgrade. -->
+    <type name="Magento\Integration\Model\ConfigBasedIntegrationManager">
+        <plugin name="ayasoftware_mcpapi_keep_store_assistant_integration"
+                type="Ayasoftware\McpApi\Plugin\KeepStoreAssistantIntegration"/>
+    </type>
+
     <type name="Ayasoftware\McpApi\Review\Model\ReviewValidationChain">
         <arguments>
             <argument name="validators" xsi:type="array">

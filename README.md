@@ -4,7 +4,7 @@ Additional REST API endpoints for Magento 2 MCP Server that extend Magento's nat
 
 ## Version
 
-**Current Version:** 1.5.0
+**Current Version:** 1.6.0
 
 ## Installation
 
@@ -12,6 +12,7 @@ Additional REST API endpoints for Magento 2 MCP Server that extend Magento's nat
 composer require ayasoftware/magento2-mcp-api
 php bin/magento module:enable Ayasoftware_McpApi
 php bin/magento setup:upgrade
+php bin/magento setup:di:compile   # production mode only
 php bin/magento cache:flush
 ```
 
@@ -27,6 +28,21 @@ That's it: no token to copy, and no need to enable "Allow OAuth Access Tokens to
 standalone Bearer tokens", because the Store Assistant signs its requests with OAuth 1.0a.
 To disconnect, delete the integration in Magento or remove the store in your dashboard.
 If the window says the request expired, click **Reauthorize** on the integration.
+
+### Choose what the Store Assistant can access (1.6.0+)
+
+By default the integration has **All** resources, so every Store Assistant tool works.
+Magento does not let you edit an integration that a module installs, so the module has its
+own setting: **Stores > Configuration > Ayasoftware > Store Assistant (MCP API) > Store
+Assistant Access**.
+
+- **Resource Access: All** (default) gives full API access, as before.
+- **Resource Access: Custom** shows Magento's resource tree. Untick what the Store Assistant
+  should not read or change (for example Customers or Sales) and save. The change applies at
+  once, without reconnecting the store, and `setup:upgrade` keeps it.
+
+A tool that needs a resource you unticked fails with a message naming the missing Magento
+permission. Switching back to All restores full access.
 
 ## Features
 
@@ -56,6 +72,8 @@ clear a cache without this module.
 - `src/etc/di.xml`
 - `src/etc/webapi.xml`
 - `src/etc/integration.xml` (the Ayasoftware Store Assistant integration)
+- `src/etc/adminhtml/system.xml`, `src/etc/config.xml`, `src/Model/StoreAssistantAccess.php` (Store Assistant Access setting, applied by `src/Setup/Recurring.php` and `src/Observer/`)
+- `src/Plugin/KeepStoreAssistantIntegration.php` (keeps the integration through `setup:upgrade`)
 - `src/Api/IndexerManagementInterface.php`
 - `src/Model/IndexerManagement.php`
 - `src/Api/CouponManagementInterface.php`
@@ -132,6 +150,22 @@ curl -X PUT "https://your-store.com/rest/V1/mg_coupon/123" \
 - `expiration_date` - Expiration date (Y-m-d format)
 - `is_primary` - Whether this is the primary coupon for the rule
 
+## Upgrading to 1.6.0
+
+```bash
+composer require ayasoftware/magento2-mcp-api:^1.6
+php bin/magento setup:upgrade
+php bin/magento setup:di:compile   # production mode only
+php bin/magento cache:flush
+```
+
+Up to 1.5.0, every `setup:upgrade` made Magento delete and recreate the "Ayasoftware Store
+Assistant" integration, which disconnected the store. 1.6.0 stops that, but in production mode
+its fix only takes effect after `setup:di:compile`, so the upgrade to 1.6.0 itself can still
+reset the integration one last time. If System > Extensions > Integrations shows it as
+**Reset** or **Inactive** afterwards, click **Activate** (or **Reauthorize**), then **Allow**, and
+click **Connect store** in the window that opens. Later upgrades keep the connection.
+
 ## Upgrading from magento2-review-api
 
 1.5.0 declares that it replaces `ayasoftware/magento2-review-api`, so Composer removes that
@@ -151,6 +185,18 @@ share one ACL tree), but there is no reason to keep it. Integrations granted "Re
 keep that access: the ACL resource id is unchanged.
 
 ## Changelog
+
+### 1.6.0
+
+- **Store Assistant Access setting** (Stores > Configuration > Ayasoftware > Store Assistant
+  (MCP API)): keep **All** (default) or choose **Custom** and tick the resources the
+  "Ayasoftware Store Assistant" integration may use, in the same tree as Magento's role editor.
+  Applied on save and on every `setup:upgrade`, which no longer resets the integration to All
+  when Custom is chosen. Stores that don't change the setting keep full access.
+- **Fix: setup:upgrade no longer disconnects the store.** Magento deleted and recreated the
+  "Ayasoftware Store Assistant" integration on every `setup:upgrade` (for any extension),
+  because its granted resources never match integration.xml, so the merchant had to click
+  Reauthorize and connect again. The existing integration is now kept and updated in place.
 
 ### 1.5.0
 

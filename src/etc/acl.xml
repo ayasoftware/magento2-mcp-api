@@ -9,6 +9,13 @@
                     <resource id="Ayasoftware_McpApi::seo" title="SEO Management" sortOrder="30"/>
                     <resource id="Ayasoftware_McpApi::cache" title="Cache Management" sortOrder="40"/>
                 </resource>
+                <resource id="Magento_Backend::stores">
+                    <resource id="Magento_Backend::stores_settings">
+                        <resource id="Magento_Config::config">
+                            <resource id="Ayasoftware_McpApi::config" title="Store Assistant (MCP API) Configuration"/>
+                        </resource>
+                    </resource>
+                </resource>
                 <!-- Kept with review-api's ids and position: integrations that were granted
                      these keep access, and a store with both modules installed merges one tree. -->
                 <resource id="Ayasoftware_ReviewApi::reviewapi" title="Ayasoftware Review API" sortOrder="10">

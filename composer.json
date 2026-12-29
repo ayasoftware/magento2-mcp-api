@@ -1,7 +1,7 @@
 {
   "name": "ayasoftware/magento2-mcp-api",
   "description": "Magento 2 MCP API - Additional REST API endpoints for Magento 2 MCP Server (indexers, caches, coupons, SEO, product reviews)",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "license": "MIT",
   "type": "magento2-module",
   "authors": [],
@@ -10,6 +10,8 @@
     "magento/framework": "*",
     "magento/module-indexer": "*",
     "magento/module-integration": "*",
+    "magento/module-config": "*",
+    "magento/module-backend": "*",
     "magento/module-sales-rule": "*",
     "magento/module-catalog": "*",
     "magento/module-catalog-url-rewrite": "*",

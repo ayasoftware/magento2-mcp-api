@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="ayasoftware" translate="label" sortOrder="200">
+            <label>Ayasoftware</label>
+        </tab>
+
+        <section id="ayasoftware_mcpapi" translate="label" type="text" sortOrder="5" showInDefault="1" showInWebsite="0" showInStore="0">
+            <tab>ayasoftware</tab>
+            <label>Store Assistant (MCP API)</label>
+            <resource>Ayasoftware_McpApi::config</resource>
+
+            <group id="store_assistant" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Store Assistant Access</label>
+                <comment><![CDATA[What the "Ayasoftware Store Assistant" integration (System &gt; Extensions &gt; Integrations) may read and change through the Magento API. Changes apply as soon as you save, without reconnecting the store.]]></comment>
+
+                <field id="access" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Resource Access</label>
+                    <source_model>Ayasoftware\McpApi\Model\Config\Source\Access</source_model>
+                    <comment><![CDATA[<strong>All</strong> (recommended) lets every Store Assistant tool work. <strong>Custom</strong> limits it to the resources you tick; tools that need anything else will report which Magento permission is missing.]]></comment>
+                </field>
+
+                <field id="resources" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Resources</label>
+                    <frontend_model>Ayasoftware\McpApi\Block\Adminhtml\System\Config\ResourceTree</frontend_model>
+                    <backend_model>Ayasoftware\McpApi\Model\Config\Backend\Resources</backend_model>
+                    <comment><![CDATA[Ticking an item ticks everything below it. The Ayasoftware MCP API and Ayasoftware Review API items cover this module's own endpoints (indexers, coupons, SEO, caches, reviews).]]></comment>
+                    <depends>
+                        <field id="access">custom</field>
+                    </depends>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

@@ -3,37 +3,32 @@ declare(strict_types=1);
 
 namespace Ayasoftware\McpApi\Setup;
 
+use Ayasoftware\McpApi\Model\StoreAssistantAccess;
 use Magento\Framework\Setup\InstallSchemaInterface;
 use Magento\Framework\Setup\ModuleContextInterface;
 use Magento\Framework\Setup\SchemaSetupInterface;
-use Magento\Integration\Api\AuthorizationServiceInterface;
-use Magento\Integration\Api\IntegrationServiceInterface;
 
 /**
- * Gives the "Ayasoftware Store Assistant" integration (etc/integration.xml) access to all
- * resources, like choosing Resource Access "All" in the admin.
+ * Grants the "Ayasoftware Store Assistant" integration (etc/integration.xml) its permissions.
  *
  * integration.xml cannot express "All": Magento only accepts resources below
  * Magento_Backend::admin there and silently drops Magento_Backend::all, which left the
- * integration with no permissions at all. Magento_Integration's own Recurring step creates
- * the integration on setup:upgrade; this one runs after it (module.xml sequence) and grants
- * the permissions the same way the admin form does.
+ * integration with no permissions at all. Magento_Integration's own Recurring step creates (and
+ * on changes, re-grants) the integration on setup:upgrade; this one runs after it (module.xml
+ * sequence) and applies the Store Assistant Access setting: All by default, or the merchant's
+ * Custom list, so an upgrade never undoes a merchant's choice.
  */
 class Recurring implements InstallSchemaInterface
 {
-    public const INTEGRATION_NAME = 'Ayasoftware Store Assistant';
+    /** @deprecated use StoreAssistantAccess::INTEGRATION_NAME */
+    public const INTEGRATION_NAME = StoreAssistantAccess::INTEGRATION_NAME;
 
-    public function __construct(
-        private readonly IntegrationServiceInterface $integrationService,
-        private readonly AuthorizationServiceInterface $authorizationService
-    ) {
+    public function __construct(private readonly StoreAssistantAccess $access)
+    {
     }
 
     public function install(SchemaSetupInterface $setup, ModuleContextInterface $context)
     {
-        $integration = $this->integrationService->findByName(self::INTEGRATION_NAME);
-        if ($integration->getId()) {
-            $this->authorizationService->grantAllPermissions((int)$integration->getId());
-        }
+        $this->access->apply();
     }
 }

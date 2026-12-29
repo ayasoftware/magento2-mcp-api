@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="admin_system_config_changed_section_ayasoftware_mcpapi">
+        <observer name="ayasoftware_mcpapi_apply_store_assistant_access"
+                  instance="Ayasoftware\McpApi\Observer\ApplyStoreAssistantAccess"/>
+    </event>
+</config>
